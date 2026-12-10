@@ -1,0 +1,6 @@
+# Raw police files are large: download them from data.police.uk
+data/raw/*
+!data/raw/.gitkeep
+police.db
+__pycache__/
+~$*

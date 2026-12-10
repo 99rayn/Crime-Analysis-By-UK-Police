@@ -1,0 +1,6 @@
+measure,jan_per_day,apr_per_day,jun_per_day,jan_to_apr_pct,jan_to_jun_pct
+All records as published,3924.8,4341.6,4554.7,10.6,16.0
+Main measure: without criminal damage,3700.8,4092.6,4442.6,10.6,20.0
+Also without repeated anti-social behaviour rows,3433.3,3730.4,4050.1,8.7,18.0
+Also without any anti-social behaviour,3027.8,3213.2,3490.4,6.1,15.3
+"Main measure, without the Met",1040.7,1181.4,1260.4,13.5,21.1
