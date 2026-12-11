@@ -1,0 +1,50 @@
+
+Records = SUM ( fact_crime[records] )
+
+Days in Period = SUM ( dim_month[days] )
+
+// Leaves out criminal damage, because Metropolitan Police records for it collapse in May
+
+Trend Records = CALCULATE ( [Records], dim_crime_type[use_in_trend] = "Yes" )
+
+Trend Records per Day = DIVIDE ( [Trend Records], [Days in Period] )
+
+January per Day = CALCULATE ( [Trend Records per Day], ALL ( dim_month ), dim_month[month_number] = 1 )
+
+June per Day = CALCULATE ( [Trend Records per Day], ALL ( dim_month ), dim_month[month_number] = 6 )
+
+Change Jan to Jun % = DIVIDE ( [June per Day] - [January per Day], [January per Day] )
+
+// Population is only filled in for London boroughs
+
+Trend Records per 1,000 Residents =
+VAR LondonRecords = CALCULATE ( [Trend Records], KEEPFILTERS ( NOT ISBLANK ( dim_district[population_mid2024] ) ) )
+RETURN DIVIDE ( LondonRecords, SUM ( dim_district[population_mid2024] ) ) * 1000
+
+// Outcome shares use January to March crimes, so cases have had time to progress.
+// A few crime IDs appear twice, so shares can differ from the report by about 0.1 points.
+
+Crimes with Outcome Jan-Mar =
+CALCULATE ( [Records], KEEPFILTERS ( dim_month[month_number] <= 3 ), KEEPFILTERS ( fact_crime[outcome_group] <> "No outcome published" ) )
+
+No Suspect % =
+DIVIDE (
+    CALCULATE ( [Crimes with Outcome Jan-Mar], KEEPFILTERS ( fact_crime[outcome_group] = "No suspect identified" ) ),
+    [Crimes with Outcome Jan-Mar]
+)
+
+Court Stage % =
+DIVIDE (
+    CALCULATE ( [Crimes with Outcome Jan-Mar], KEEPFILTERS ( fact_crime[outcome_group] = "Court stage" ) ),
+    [Crimes with Outcome Jan-Mar]
+)
+
+Searches = SUM ( fact_search[searches] )
+
+Searches with Outcome = CALCULATE ( [Searches], KEEPFILTERS ( fact_search[outcome] <> "Not recorded" ) )
+
+No Further Action % =
+DIVIDE ( CALCULATE ( [Searches], KEEPFILTERS ( fact_search[outcome] = "A no further action disposal" ) ), [Searches with Outcome] )
+
+Arrest % =
+DIVIDE ( CALCULATE ( [Searches], KEEPFILTERS ( fact_search[outcome] = "Arrest" ) ), [Searches with Outcome] )
