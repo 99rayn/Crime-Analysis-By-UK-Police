@@ -4,8 +4,6 @@ Did recorded crime rise in the first half of 2026, what drove it, and what happe
 
 **Tools:** Python (pandas, Matplotlib) · SQL (SQLite) · Excel · Power BI (DAX)
 
-**Full report:** [Police_Crime_Analysis_Report.docx](report/Police_Crime_Analysis_Report.docx)
-
 ![Recorded incidents per day](charts/01_trend.png)
 
 ## Key findings
@@ -20,9 +18,7 @@ Did recorded crime rise in the first half of 2026, what drove it, and what happe
 
 ## Power BI dashboard
 
-Three pages: overview, places and outcomes, and stop and search. A play button runs through the months, and slicers filter every chart by force and crime type.
-
-![Power BI dashboard overview page](powerbi/dashboard_overview.png)
+Three pages: overview, places and outcomes, and stop and search. Slicers filter every chart by force and crime type. Download [Police_Crime_analysis.pbix](Police_Crime_analysis.pbix) to open it in Power BI Desktop.
 
 ## A data problem that changes the answer
 
@@ -46,33 +42,35 @@ Met criminal damage records fell from 4,330 in April to 221 in May, while the ot
 - **SQL:** CTEs, joins and window functions (`LAG`, `RANK`, `ROW_NUMBER`, `FIRST_VALUE`)
 - **Statistics:** rates per 1,000 residents, crime-mix adjustment and confidence intervals
 - **Excel:** a dashboard with a force selector, driven by live `SUMIFS` formulas
-- **Power BI:** star schema with six relationships, 17 DAX measures, a custom dark theme and month-by-month animation
+- **Power BI:** star schema with six relationships, DAX measures and a custom theme
 
 ## What's in this repo
 
-| Folder | Contents |
+| File or folder | Contents |
 |---|---|
-| `report/` | Word report with charts, recommendations and limitations |
-| `python/` | `analysis.py`, which creates every table and chart |
-| `sql/` | Database builder, queries and a script that checks SQL against Python |
-| `excel/` | Interactive workbook and the script that builds it |
-| `powerbi/` | Dashboard file, model tables, DAX measures, themes and [build guide](powerbi/BUILD_GUIDE.md) |
-| `charts/`, `results/` | Charts and summary tables |
-| `data/reference/` | London population estimates, mid-2024 |
+| `python/analysis.py` | Loads the files, checks data quality and creates every results table |
+| `sql/queries.sql` | The same questions in SQL, using CTEs and window functions |
+| `police_crime_dashboard.xlsx` | Excel dashboard with a force selector and live formulas |
+| `Police_Crime_analysis.pbix` | Power BI dashboard |
+| `measures.dax`, `theme.json` | Power BI measures and colour theme |
+| `q1_` to `q8_*.csv` | Results for each of the eight questions |
+| `key_figures.csv` | Single figures quoted in the findings |
+| `charts/` | The charts shown in this README |
 
 ## How to run it
 
 1. Go to [data.police.uk/data](https://data.police.uk/data/) and choose January to June 2026.
 2. Select the five forces, and include crime, outcomes, and stop and search data.
-3. Unzip the monthly folders into `data/raw/`, then run:
+3. Unzip the monthly folders into `data/raw/`.
+4. Save London borough populations as `data/reference/london_population_mid2024.csv`, with the columns `district` and `population_mid2024`.
+5. Run:
 
 ```bash
-pip install -r requirements.txt
+pip install pandas numpy matplotlib
 python python/analysis.py
-python sql/build_database.py
-python sql/run_queries.py
-python excel/build_workbook.py
 ```
+
+The results are saved to a `results/` folder. To run `sql/queries.sql`, load the same files into SQLite tables named `street`, `outcomes`, `stop_search`, `calendar` and `population`.
 
 Forces sometimes reissue data, so a new download may give slightly different figures.
 
